@@ -29,6 +29,8 @@ Version History
         cone/cylinder
     -   Enum size on Windows with older MSVC
     -   Crash on GPU with multiple volumes
+    -   Crash on the GPU when a light of the world (as opposed to a light
+        of an instance group) was combined with motion blurred instances
 -   Update packaged Open Image Denoise v2.5.1 to bring the following
     improvements:
     -   Added Intel AMX-FP16 support and significantly improved
