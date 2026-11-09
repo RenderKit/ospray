@@ -116,7 +116,7 @@ inline void setTexel_R16(
 inline void setTexel_LA8(
     void *uniform data, const uint32 idx, const vec4f value)
 {
-  const uint32 l = cvt_uint32(linear_to_srgb(value.x));
+  const uint32 l = linear_to_srgb8(value.x);
   const uint32 a = cvt_uint32(value.w);
   uint32 c = l | a << 8;
   ((uint16 * uniform) data)[idx] = c;
@@ -125,7 +125,7 @@ inline void setTexel_LA8(
 // luminance (basically gamma-corrected grayscale)
 inline void setTexel_L8(void *uniform data, const uint32 idx, const vec4f value)
 {
-  ((uint8 * uniform) data)[idx] = cvt_uint32(linear_to_srgb(value.x));
+  ((uint8 * uniform) data)[idx] = linear_to_srgb8(value.x);
 }
 
 inline void setTexel_SRGBA(
@@ -139,10 +139,9 @@ inline void setTexel_SRGB(
 {
   uint8 *uniform texel = (uint8 * uniform) data;
   const uint32 texelOfs = 3 * idx;
-  const vec4f v = linear_to_srgba(value);
-  texel[texelOfs] = cvt_uint32(v.x);
-  texel[texelOfs + 1] = cvt_uint32(v.y);
-  texel[texelOfs + 2] = cvt_uint32(v.z);
+  texel[texelOfs] = linear_to_srgb8(value.x);
+  texel[texelOfs + 1] = linear_to_srgb8(value.y);
+  texel[texelOfs + 2] = linear_to_srgb8(value.z);
 }
 
 inline void setTexel_RGBA32F(
@@ -295,7 +294,7 @@ inline vec4f getTexel_LA8(const void *data, const uint32 idx)
   const uint32 t = ((const uint16 *)data)[idx];
   const uint32 l = t & 0xff;
   const uint32 a = t >> 8;
-  return make_vec4f(make_vec3f(srgb_to_linear(l * BYTE2FLOAT)), a * BYTE2FLOAT);
+  return make_vec4f(make_vec3f(srgb8_to_linear(l)), a * BYTE2FLOAT);
 }
 
 // luminance (basically gamma-corrected grayscale)
@@ -303,17 +302,24 @@ inline vec4f getTexel_L8(const void *data, const uint32 idx)
 {
   assert(data);
   const uint8 l = ((const uint8 *)data)[idx];
-  return make_vec4f(make_vec3f(srgb_to_linear(l * BYTE2FLOAT)), 1.f);
+  return make_vec4f(make_vec3f(srgb8_to_linear(l)), 1.f);
 }
 
 inline vec4f getTexel_SRGBA(const void *data, const uint32 idx)
 {
-  return srgba_to_linear(getTexel_RGBA8(data, idx));
+  assert(data);
+  return srgba8_to_linear(((const uint32 *)data)[idx]);
 }
 
 inline vec4f getTexel_SRGB(const void *data, const uint32 idx)
 {
-  return srgba_to_linear(getTexel_RGB8(data, idx));
+  assert(data);
+  const uint8 *texel = (const uint8 *)data;
+  const uint32 texelOfs = 3 * idx;
+  return make_vec4f(srgb8_to_linear(texel[texelOfs]),
+      srgb8_to_linear(texel[texelOfs + 1]),
+      srgb8_to_linear(texel[texelOfs + 2]),
+      1.f);
 }
 
 inline vec4f getTexel_RGBA32F(const void *data, const uint32 idx)

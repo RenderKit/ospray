@@ -111,7 +111,7 @@ else()
   mark_as_advanced(FORCE ISPC_VERSION)
 endif()
 
-set(RKCOMMON_VERSION "1.15.4" CACHE STRING "Which version of rkcommon to build?")
+set(RKCOMMON_VERSION "devel" CACHE STRING "Which version of rkcommon to build?")
 if (RKCOMMON_VERSION STREQUAL "1.15.4")
   set(RKCOMMON_HASH "d584cc3620e56f12f07b84358b33a14de8aed29149693a1fe6eeed64ef74ae9b")
 endif()
