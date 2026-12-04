@@ -83,7 +83,7 @@ jobs:
     with:
       image: rockylinux:8
       cmd: |
-        source $STORAGE_PATH/packages/apps/intel/oneAPI/mpi/latest/env/vars.sh
+        source $CI_TOOLS_ONEAPI/mpi/latest/env/vars.sh
         scripts/build/linux.sh -DBUILD_EMBREE_FROM_SOURCE=ON -DBUILD_OPENVKL_FROM_SOURCE=ON -DBUILD_OIDN=OFF -DBUILD_OSPRAY_MODULE_MPI=ON -DBUILD_ISA_AVX512=OFF -DTBB_VERSION=2021.9.0
 
   build-rocky8-mpi-mpich:
